@@ -156,6 +156,6 @@ LogicKitでは、論理学を単に解説するだけではなく、その理論
 
 # 参考文献
 
-- 北園純也「機械倫理の論理的基礎」『専修社会科学論集』第45号（校正済原稿）、特に第3節。
+- 北園純也「機械倫理の論理的基礎」『専修社会科学論集』第45号。
 - Anglberger, A. J. J., Gratzl, N., & Roy, O. (2015). Obligation, Free Choice, and the Logic of Weakest Permissions. *The Review of Symbolic Logic*, 8(4), 807–827.
 - Roy, O., Anglberger, A. J. J., & Gratzl, N. (2012). The Logic of Obligation as Weakest Permission. In *Deontic Logic in Computer Science (DEON 2012)*, 139–150. Springer.
