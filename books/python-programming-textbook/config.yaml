@@ -1,0 +1,16 @@
+title: "Pythonプログラミング教科書 ― 基礎理論から実践・研究開発まで"
+summary: "Pythonの基礎からコンピュータ科学、ソフトウェア開発、データ科学、人工知能、研究開発までを体系的に学ぶ継続改訂型の無料教科書。"
+topics: ["python", "プログラミング", "アルゴリズム", "機械学習", "コンピュータ科学"]
+published: true
+price: 0
+chapters:
+  - introduction
+  - what-is-programming
+  - development-process
+  - command-line-tools
+  - abstract-data-types
+  - search-and-sort
+  - testing-and-profiling
+  - finite-state-machines
+  - parsing-and-interpreters
+  - relational-databases
