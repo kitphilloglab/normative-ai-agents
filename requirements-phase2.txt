@@ -1,0 +1,7 @@
+# Optional learning dependencies; install in a separate virtual environment.
+# Exact resolution / hardware-specific PyTorch installation is not locked.
+numpy>=2,<3
+torch>=2.2,<3
+openai>=1.82,<3
+pydantic>=2.7,<3
+pytest>=8,<10
