@@ -1,0 +1,7 @@
+# Optional protocol/graph dependencies (not a lock file).
+pydantic>=2.7,<3
+pytest>=8,<10
+openai>=1.82,<3
+langgraph>=1,<2
+# Deliberately use the v1 maintenance-line API documented in Day 14.
+mcp>=1.28,<2
