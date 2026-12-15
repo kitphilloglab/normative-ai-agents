@@ -7,7 +7,7 @@ A research prototype exploring explicit normative reasoning for LLM-based multi-
 - Project: LogicKit / Project 001
 - Research initiative: Junya Kitazono（北園純也）
 - Technical articles: [Zenn / LogicKit](https://zenn.dev/logickit)
-- Status: finite-model prototype and offline structured-generation integration (Day 10)
+- Status: finite-model prototype and offline agent-workflow integration (Day 15)
 
 ## Research question
 
@@ -82,7 +82,7 @@ flowchart TD
     E --> S
 ```
 
-The finite-model predicates, typed evaluator, input validation, and structured-generation adapter are implemented. The adapter has been tested with mock responses only; live API communication, tool execution, policy grounding, dynamic state updates and agent collaboration remain planned.
+The finite-model predicates, typed evaluator, input validation, structured-generation adapter, allowlisted read-only tool dispatch, synthetic lexical retrieval, and local conditional workflow are implemented. An optional LangGraph adapter, MCP v1 stdio example, and A2A 1.0 direct-message fixture are included. Live LLM calls, actual external actions, policy grounding, dynamic normative updates, and networked multi-agent experiments remain unverified or planned.
 
 ## Roadmap
 
@@ -135,3 +135,34 @@ python -m pytest -q quality_tests/test_learning.py quality_tests/test_llm_client
 Local CPU verification (Python 3.13.5, NumPy 2.3.5, PyTorch 2.10.0+cpu, Pydantic 2.13.5): regression test MSE 0.0100; synthetic XNOR classification accuracy 155/160; tiny decoder generated 'abc abc abc ' from a toy repeating sequence. Eleven new tests passed in a local reconstruction of the relevant modules. These are not real-world or LLM performance benchmarks.
 
 The existing core CI may skip optional ML tests if NumPy or PyTorch is absent. The optional dependency file is not a lock file. No hosted CI, live API call, or service-side schema acceptance is claimed for Phase 2. For an opt-in live API demo, set OPENAI_API_KEY and OPENAI_MODEL securely, then run `python -m normative_ai.llm_client`. Charges may apply. No external actions are executed by this prototype.
+
+
+## Phase 3 — Days 11–15
+
+| Day | Implementation | Article |
+|---|---|---|
+| 11 | [Read-only function tool dispatch](normative_ai/tool_router.py) | [Day 11](articles/logickit-normative-ai-agents-11.md) |
+| 12 | [Synthetic policy retrieval](normative_ai/retrieval.py) | [Day 12](articles/logickit-normative-ai-agents-12.md) |
+| 13 | [Conditional workflow and LangGraph adapter](normative_ai/workflow.py) | [Day 13](articles/logickit-normative-ai-agents-13.md) |
+| 14 | [MCP v1 stdio example](normative_ai/mcp_demo.py) | [Day 14](articles/logickit-normative-ai-agents-14.md) |
+| 15 | [A2A 1.0 direct-message fixture](normative_ai/a2a_demo.py) | [Day 15](articles/logickit-normative-ai-agents-15.md) |
+
+All examples use synthetic policy text or fixed abstract outcome labels. No actual customer data, external action, or live LLM request is required for the offline tests.
+
+```bash
+python -m pytest -q quality_tests/test_phase3.py
+```
+
+Local reconstruction of the relevant modules (Python 3.13.5): 15 tests passed and one LangGraph integration test was skipped because the SDK was not installed. This is not a full repository checkout validation.
+
+For an opt-in SDK integration environment:
+
+```bash
+python -m pip install -r requirements-phase3.txt
+python -m pytest -q quality_tests/test_phase3.py
+python -m normative_ai.mcp_demo
+```
+
+The dependency file intentionally selects the MCP v1 maintenance line (not v2) and is not a lock file. Actual LangGraph execution and MCP stdio communication remain unverified locally. The A2A example uses the v1.0 SendMessage request and direct Message response structure with an in-process fixture; it is not a compliant full server or tested network integration. Retrieval is a simple English lexical baseline; the RAG connection example uses a fixed generator, not a measured LLM.
+
+The OWP predicates remain unchanged. Strong non-permission is not identified with logical prohibition. The application conservatively withholds a simulation unless strong permission is explicitly established; even a permitted candidate only leads to a human-review-required status, never automatic execution. No claim of production safety or formal correctness of natural-language grounding is made.
