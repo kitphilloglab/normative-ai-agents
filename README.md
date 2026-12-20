@@ -7,7 +7,7 @@ A research prototype exploring explicit normative reasoning for LLM-based multi-
 - Project: LogicKit / Project 001
 - Research initiative: Junya Kitazono（北園純也）
 - Technical articles: [Zenn / LogicKit](https://zenn.dev/logickit)
-- Status: finite-model prototype and offline agent-workflow integration (Day 15)
+- Status: bounded normative reasoning and offline multi-agent decision prototypes (Day 20)
 
 ## Research question
 
@@ -82,7 +82,7 @@ flowchart TD
     E --> S
 ```
 
-The finite-model predicates, typed evaluator, input validation, structured-generation adapter, allowlisted read-only tool dispatch, synthetic lexical retrieval, and local conditional workflow are implemented. An optional LangGraph adapter, MCP v1 stdio example, and A2A 1.0 direct-message fixture are included. Live LLM calls, actual external actions, policy grounding, dynamic normative updates, and networked multi-agent experiments remain unverified or planned.
+The finite-model predicates, typed evaluator, input validation, structured-generation adapter, allowlisted read-only tool dispatch, synthetic lexical retrieval, and local conditional workflow are implemented. An optional LangGraph adapter, MCP v1 stdio example, and A2A 1.0 direct-message fixture are included. Day 16–20 adds a bounded model-checking oracle, a trusted-catalog candidate selector, versioned policy-state transitions, grounded argumentation, and finite strategic games. These are independent offline modules; end-to-end integration is planned. Live LLM calls, actual external actions, natural-language policy grounding, and networked multi-agent experiments remain unverified or planned.
 
 ## Roadmap
 
@@ -166,3 +166,33 @@ python -m normative_ai.mcp_demo
 The dependency file intentionally selects the MCP v1 maintenance line (not v2) and is not a lock file. Actual LangGraph execution and MCP stdio communication remain unverified locally. The A2A example uses the v1.0 SendMessage request and direct Message response structure with an in-process fixture; it is not a compliant full server or tested network integration. Retrieval is a simple English lexical baseline; the RAG connection example uses a fixed generator, not a measured LLM.
 
 The OWP predicates remain unchanged. Strong non-permission is not identified with logical prohibition. The application conservatively withholds a simulation unless strong permission is explicitly established; even a permitted candidate only leads to a human-review-required status, never automatic execution. No claim of production safety or formal correctness of natural-language grounding is made.
+
+## Phase 4 — Days 16–20
+
+| Day | Implementation | Article |
+|---|---|---|
+| 16 | [Bounded OWP model checker](normative_ai/model_check.py) | [Day 16](articles/logickit-normative-ai-agents-16.md) |
+| 17 | [Strong-permission candidate gate](normative_ai/gate.py) | [Day 17](articles/logickit-normative-ai-agents-17.md) |
+| 18 | [Versioned policy-state transitions](normative_ai/norm_update.py) | [Day 18](articles/logickit-normative-ai-agents-18.md) |
+| 19 | [Dung grounded argumentation and witnesses](normative_ai/argumentation.py) | [Day 19](articles/logickit-normative-ai-agents-19.md) |
+| 20 | [Feasible-strategy equilibria and best responses](normative_ai/strategic.py) | [Day 20](articles/logickit-normative-ai-agents-20.md) |
+
+The modules are standard-library-only. Run from the repository root:
+
+```bash
+python -m examples.phase4_demo
+python -m unittest discover -s tests -v
+```
+
+Local reconstruction (Python 3.12.16): 21 new tests and 8 previously existing core tests passed. The existing unittest workflow discovers the new test file; hosted Actions success and a full checkout of optional ML/agent dependencies have not been verified.
+
+| Research objective | Demonstration | Scope limitation |
+|---|---|---|
+| R1: explicit and verifiable norms | Enumerated all extensions in small OWP models, filtered candidate IDs through trusted outcome mappings, computed grounded argumentation witnesses | Stipulated model and attack graph; no natural-language policy grounding or automatic link from AF to OWP |
+| R2: dynamic adaptation | Explicit verified incident/recovery event, immutable state history and stale-revision rejection | Two-state machine; not full dynamic epistemic logic, conditional obligation semantics or distributed concurrency control |
+| R3: strategic rationality | Compared pure Nash equilibria in a fixed Prisoner's Dilemma before and after feasible-strategy constraints; expected-payoff best responses to supplied beliefs | Toy game and first-order probability distribution; no higher-order knowledge model or measured multi-agent coordination |
+
+The gate excludes unknown action IDs and candidates whose strong permission is not established, then ranks remaining candidates by trusted integer utility. It returns only a simulated review/withhold decision. A lack of strong permission is not a proof of logical prohibition. The ideal sets and scores are synthetic; no real data, external action or live LLM request is involved.
+
+All Phase 4 articles and code were produced with ChatGPT development assistance; independent maintainer reproduction and review are needed. The next phase will focus on integrating these modules and measuring behavior on clearly specified synthetic cases.
+
