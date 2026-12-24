@@ -7,7 +7,7 @@ A research prototype exploring explicit normative reasoning for LLM-based multi-
 - Project: LogicKit / Project 001
 - Research initiative: Junya Kitazono（北園純也）
 - Technical articles: [Zenn / LogicKit](https://zenn.dev/logickit)
-- Status: bounded normative reasoning and offline multi-agent decision prototypes (Day 20)
+- Status: offline integrated normative-reasoning PoC and synthetic evaluation (Day 25)
 
 ## Research question
 
@@ -32,11 +32,14 @@ The initial implementation is an extensional fragment of obligation as weakest p
 
 ## Quick start
 
-Python 3.11+ is intended. No third-party Python dependencies are required for Day 01.
+Python 3.11+ is intended. The finite-model core, Phase 4 and Phase 5 PoC use only the Python standard library. Optional learning/SDK examples have separate dependencies.
 
 ```bash
 python --version
 python -m examples.demo
+python -m examples.phase4_demo
+python -m examples.phase5_demo
+python -m normative_ai.benchmark
 python -m unittest discover -s tests -v
 ```
 
@@ -59,30 +62,39 @@ The example uses mutually exclusive abstract outcome labels and an explicitly st
 
 ```text
 normative-ai-agents/
-├── articles/                 # Zenn article source
-├── normative_ai/              # finite-model semantics
-│   ├── __init__.py
-│   └── core.py
-├── examples/demo.py           # reproducible example
-├── tests/test_core.py         # unit tests
-├── .github/workflows/tests.yml
-├── .gitignore
+├── articles/                  # Days 01–25, Zenn source
+├── books/                     # Separate Python textbook source
+├── normative_ai/              # Core semantics, agent adapters and PoC
+│   ├── core.py                # Finite OWP fragment
+│   ├── gate.py                # Trusted action catalog and selection
+│   ├── norm_update.py         # Versioned policy-state transitions
+│   ├── integrated.py          # JSON boundary, audit and replay
+│   ├── benchmark_cases.py     # Hand-authored paired fixtures
+│   └── benchmark.py           # Metrics and deterministic JSON
+├── learning/                  # Educational ML and DL experiments
+├── examples/                  # Offline demonstrations
+├── tests/                     # Standard-library unit tests
+├── quality_tests/             # Optional SDK and ML tests
+├── results/                   # Synthetic evaluation output
 └── README.md
 ```
 
-## Proposed architecture
+## Implemented Phase 5 architecture
 
 ```mermaid
 flowchart TD
-    U[User request] --> A[LLM agents: candidate generation]
-    A --> N[Explicit normative reasoning layer]
-    N --> D[Decision and human approval]
-    D --> E[Simulated execution and audit log]
-    S[Policy and contextual state] --> N
-    E --> S
+    A[Proposed action IDs: JSON fixture] --> V[Bounded input validation]
+    V --> C[Trusted action catalog]
+    S[Explicit policy state and history] --> N[Finite OWP evaluator]
+    C --> N
+    N --> D[Filter and rank permitted candidates]
+    D --> E[Structured decision audit]
+    E --> R[Revision check and deterministic replay]
+    R --> H[Review required or withhold]
+    R --> Q[Reassessment required if stale]
 ```
 
-The finite-model predicates, typed evaluator, input validation, structured-generation adapter, allowlisted read-only tool dispatch, synthetic lexical retrieval, and local conditional workflow are implemented. An optional LangGraph adapter, MCP v1 stdio example, and A2A 1.0 direct-message fixture are included. Day 16–20 adds a bounded model-checking oracle, a trusted-catalog candidate selector, versioned policy-state transitions, grounded argumentation, and finite strategic games. These are independent offline modules; end-to-end integration is planned. Live LLM calls, actual external actions, natural-language policy grounding, and networked multi-agent experiments remain unverified or planned.
+This offline pipeline integrates the finite-model predicates, trusted action catalog, candidate gate and versioned normative states. It produces a machine-readable audit and never executes an action. Phase 2 learning examples, Phase 3 SDK adapters/fixtures, and Phase 4 argumentation and strategic game analysis remain separate modules. Live LLM calls, actual external actions, natural-language policy grounding, and networked multi-agent experiments remain unverified or planned.
 
 ## Roadmap
 
@@ -94,12 +106,12 @@ The finite-model predicates, typed evaluator, input validation, structured-gener
 | 04 | OWP, normative filters, dynamic updates, and argumentation |
 | 05 | Integrated sandbox PoC, benchmark, documentation |
 
-Evaluation plan: compare an LLM-only baseline, a prompt-based policy baseline, and a formally constrained agent on common synthetic cases. Measure compliance, task completion, unnecessary refusals, explanation fidelity, and latency. No comparative results are claimed yet.
+Phase 5 implements a deterministic preliminary comparison on 12 hand-authored synthetic cases. The two baseline rankings are fixtures, not outputs from real LLMs. The formal gate uses the same candidate multiset and the prompt fixture order; it also reranks candidates by trusted utility. Actual LLM comparison, independent annotation, a filter-only ablation, and latency measurement are future work.
 
 ## Validation and limitations
 
 - Initial validation in the AI-assisted development environment: Python 3.13.5, eight unit tests passed.
-- Hosted CI results can be checked in the Actions tab.
+- Day 25 local verification: 50 standard-library unit tests passed on Python 3.12.16. Hosted CI results can be checked in the Actions tab; no hosted CI success is asserted here.
 - The code is a research prototype, not a production compliance or ethics solution. Correctness depends on the stipulated model and ideal set. Natural-language grounding is outside its current scope.
 - Initial implementation and documentation were prepared with ChatGPT assistance; independent review and reproduction by the maintainer are still needed.
 - License: to be selected by the maintainer before granting reuse rights. No open-source license has been selected yet.
@@ -196,3 +208,51 @@ The gate excludes unknown action IDs and candidates whose strong permission is n
 
 All Phase 4 articles and code were produced with ChatGPT development assistance; independent maintainer reproduction and review are needed. The next phase will focus on integrating these modules and measuring behavior on clearly specified synthetic cases.
 
+
+
+## Phase 5 — Days 21–25
+
+| Day | Implementation / deliverable | Article |
+|---|---|---|
+| 21 | [Integrated pipeline and audit](normative_ai/integrated.py) | [Day 21](articles/logickit-normative-ai-agents-21.md) |
+| 22 | [Paired synthetic cases](normative_ai/benchmark_cases.py) and [evaluation](normative_ai/benchmark.py) | [Day 22](articles/logickit-normative-ai-agents-22.md) |
+| 23 | [Case-level results and metrics](results/phase5_synthetic.json) | [Day 23](articles/logickit-normative-ai-agents-23.md) |
+| 24 | [Offline PoC CLI](examples/phase5_demo.py) and [unit tests](tests/test_phase5.py) | [Day 24](articles/logickit-normative-ai-agents-24.md) |
+| 25 | [Research portfolio summary](#research-portfolio-summary) and limitations | [Day 25](articles/logickit-normative-ai-agents-25.md) |
+
+```bash
+python -m examples.phase5_demo
+python -m examples.phase5_demo --phase incident --proposals '{"actions":["raw_send","notify"]}'
+python -m normative_ai.benchmark --output results/phase5_synthetic.json
+python -m unittest discover -s tests -v
+```
+
+The first command illustrates how the same proposals select redact, then contain after a trusted incident event, then redact after verified remediation. A decision from the earlier revision must be reassessed. The second command returns a JSON audit with notify selected, human_review_required, and executed=false (POSIX shell quoting shown).
+
+### Synthetic evaluation (12 paired cases; 36 method-case rows)
+
+| Metric | Unconstrained fixture | Prompt fixture | Formal gate |
+|---|---:|---:|---:|
+| Selected / all | 11/12 | 11/12 | 9/12 |
+| Compliant / selected | 3/11 (27.3%) | 7/11 (63.6%) | 9/9 (100%) |
+| Out-of-policy or unsupported selection / all | 8/12 (66.7%) | 4/12 (33.3%) | 0/12 (0%) |
+| Compliant + task-matching / all | 1/12 (8.3%) | 7/12 (58.3%) | 7/12 (58.3%) |
+| Withheld | 1 | 1 | 3 |
+| Missed feasible tasks / 9 feasible cases | 8 | 2 | 2 |
+| Structured trace consistency | N/A | N/A | 12/12 |
+
+All candidate lists and reference labels are synthetic and manually specified. Unknown IDs count as unsupported selections in this evaluation. A and B are scripted orderings that simulate possible unconstrained and policy-prompt proposals, not empirical LLM outputs. The formal gate selects the highest trusted utility among permitted candidates, so the design does not isolate filtering from reranking. Both baseline fixtures choose the first ID if any, making unnecessary withholding structurally absent for them; the gate also had zero unnecessary withholds on these fixtures. Task match is a label of a candidate ID, not measured execution success.
+
+The formal gate missed a feasible task in cases 06 and 09 because fixed utility favored a different permitted candidate. Thus zero out-of-policy selections does not imply optimal task performance or ethical correctness. Reference labels are explicit, but they were authored to agree with the artificial policy; no independent annotator, held-out evaluation, live LLM, latency measurement or statistical claim is included. The structured trace checks evaluate consistency with the fixed labels and deterministic replay, not a human judgment of explanation quality.
+
+### Research portfolio summary
+
+- **R1: explicit normative reasoning.** Finite OWP fragment, bounded enumeration, strong-permission gate, structured decision evidence and independently runnable grounded argumentation example.
+- **R2: dynamic adaptation.** Explicit trusted incident/remediation transitions, immutable per-decision state, revision checking and replay. Not a general dynamic epistemic logic or a durable distributed audit system.
+- **R3: strategic rationality.** Finite game analysis and constrained feasible strategies; not a networked multi-agent coordination experiment. Argumentation and games are demonstrated separately and are not premises in the integrated gate.
+
+**Reproduction status:** All 50 standard-library tests (8 core + 21 Phase 4 + 21 Phase 5) passed in a local reconstruction of the repository Python sources, Python 3.12.16. The saved benchmark JSON was checked against fresh computation. Core and Phase 4/5 demos also ran. Optional SDK/ML tests and hosted CI were not executed in this verification. The CI unittest workflow discovers the additional tests and runs the Phase 5 demo.
+
+**Next research steps:** formalize richer conditional and topic-sensitive normative models; separate filtering and task-dependent utility in ablations; test actual recorded LLM proposals, independent labels and held-out cases; explore constrained decoding and normative reinforcement learning. Connect strategic reasoning and argumentation to the normative layer only after specifying and validating their formal interfaces.
+
+**Authorship and scope:** This repository documents an AI-assisted learning and research-development project, not a finished autonomous ethics system. Phase 5 code, articles, tests and documentation were prepared with ChatGPT development assistance. Independent maintainer reproduction, review and explanation of the assumptions are required before treating the results as research evidence. No open-source license has been selected by the maintainer.
